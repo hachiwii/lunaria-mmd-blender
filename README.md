@@ -76,6 +76,8 @@ ffmpeg -framerate 60 -start_number 1 -i "renders/Yue_%05d.png" -frames:v 13116 -
 ffmpeg -i "renders/Lunaria.mp4" -i "music.wav" -map 0:v:0 -map 1:a:0 -c:v copy -af "volume=-6.7dB,apad" -c:a aac -b:a 192k -shortest -movflags +faststart "renders/Lunaria-music.mp4"
 ```
 
-## 署名
+## 许可与署名
 
-曲目为 GARNiDELiA《極楽浄土》，编舞为みうめ。动作来源为 DST-LSJ 的 MMD-to-Spine 示例，已针对角色比例、高跟鞋、手部动作和附属部件做重定向。仓库提供 Blender 原生动画，未收录原始 VMD 或歌曲录音。角色造型、音乐、动作和标识的权利归各自权利人所有。对外发布或再分发前请确认相应授权。
+本项目采用 [MIT 许可证](./LICENSE)。使用、修改或分发本项目的原创模型、工程文件及文档时，请保留版权声明与许可文本。
+
+曲目为 GARNiDELiA《極楽浄土》，编舞为みうめ。动作来源为 DST-LSJ 的 MMD-to-Spine 示例，已针对角色比例、高跟鞋、手部动作和附属部件做重定向。仓库提供 Blender 原生动画，未收录原始 VMD 或歌曲录音。第三方参考设计、曲目、编舞、原始动作数据及标识的权利归各自权利人所有。MIT 许可证仅授予本项目作者有权授予的权利，不包含第三方商标授权。
