@@ -1,0 +1,426 @@
+{
+  "version": 1,
+  "files": {
+    "camera.npz": {
+      "size": 3254568,
+      "sha256": "a517f5b1c5ac19d8763cfd67b812dfdfd23d7e0df092b73a25090e60d40ede05",
+      "word": 1,
+      "span": 0,
+      "lanes": 1,
+      "blocks": [
+        [
+          3254568,
+          "be377aec13de9b0448a6cbe9ca4f770f5dbc9437c75b1e3e267ba52545f9d6df"
+        ]
+      ]
+    },
+    "city.npz": {
+      "size": 56109328,
+      "sha256": "cd741c5c1446620f628e0f987d183ddd9bddfaf92c56bacdf7a1654d9367bcd0",
+      "word": 1,
+      "span": 0,
+      "lanes": 1,
+      "blocks": [
+        [
+          41943040,
+          "4419e7bba079a44228a5d1b1932311afc4ad0659074a2d3edca5033e02d9c609"
+        ],
+        [
+          14166288,
+          "1945fadd87b0dc0ee9ebe4ee4554d4962491c9cbd44cbd74f22ecfdd722bf618"
+        ]
+      ]
+    },
+    "firmament.rgba": {
+      "size": 301989888,
+      "sha256": "a1fcca9f563796c4f5dab012bf8c25405c8e8947d20dededa6a513d42558226f",
+      "word": 1,
+      "span": 4,
+      "lanes": 4,
+      "blocks": [
+        [
+          41943040,
+          "b7e2bb8df508697df35ac83fdac14b79f8f75058bb4737948bc7aeda6f32e099"
+        ],
+        [
+          41943040,
+          "b7e2bb8df508697df35ac83fdac14b79f8f75058bb4737948bc7aeda6f32e099"
+        ],
+        [
+          41943040,
+          "8cdc86827a57e0757159dec03f831d009f817e8ddeba00e7f23d2743ae541d07"
+        ],
+        [
+          41943040,
+          "a8d26cdccdef0cdda60404c4b512b96a0bdaeacece7f19352fa0cde37c589c93"
+        ],
+        [
+          41943040,
+          "65d20fab362dca46f50d1aee47113bdb94ea20c79bda312dafae3a49d191f88a"
+        ],
+        [
+          41943040,
+          "c5ddbbe0cb4adca37d1ba58b8f6b19ebb73d4e471ab74637f74ea9ec7b9f4166"
+        ],
+        [
+          41943040,
+          "410c12f713aab8c8ec89f0f6f5b541227c0f2d654d9216325375f02c8f6456e2"
+        ],
+        [
+          8388608,
+          "d0a31fbc2bc394e89b48b9dd74d9d02c2911b907e6df03603a636e99c4d79661"
+        ]
+      ]
+    },
+    "inlay.rgba": {
+      "size": 67108864,
+      "sha256": "e50190ab23a03cc5211f09b0027db5e25b553635285a4b9583a26ca9e873fc6a",
+      "word": 1,
+      "span": 4,
+      "lanes": 4,
+      "blocks": [
+        [
+          41943040,
+          "91a831ec35246b78d3d36c8dd9db0f046e8f2364b752eb224e68fcd1f6d76877"
+        ],
+        [
+          25165824,
+          "6a54276197ae60daa4261bcb384a15953bc4f8b6e5c468f3561df3d0525b6abb"
+        ]
+      ]
+    },
+    "dance60.npz": {
+      "size": 182698440,
+      "sha256": "0eaf4e49ed3d99d5eadeaabd388e7801ff6e9bb419fd42a255f155b93ab51acc",
+      "word": 1,
+      "span": 0,
+      "lanes": 1,
+      "blocks": [
+        [
+          41943040,
+          "6ae3ada74e8c64beab74b903c5b84b3ec55a60e91f4c538aaf3d3ca85e245751"
+        ],
+        [
+          41943040,
+          "0190b77dd588c2cb1381809ed84b2ea8245ac6437a05415124f28b7b6aa0c14c"
+        ],
+        [
+          41943040,
+          "4fefe25a432e35ef7ee3e7b9e0ac62ab45b1a0b58f9f3a28c33d8490cedee96d"
+        ],
+        [
+          41943040,
+          "4588c64869ef1f11792036fa213a1a226635a8aae4b272b11ac1223aa70d7e73"
+        ],
+        [
+          14926280,
+          "330577fa9a340111187f111a7e0fd1a922f5a10cea8929fb94707ad69966b2e1"
+        ]
+      ]
+    },
+    "chain.npy": {
+      "size": 102193688,
+      "sha256": "ad0298062c244978c06cc9792b2f54ada40b260908154fe46cbf4ead4547e349",
+      "word": 2,
+      "span": 7704,
+      "lanes": 2,
+      "blocks": [
+        [
+          41940576,
+          "a3f43929cfe359f8cb849b26f39e8adb5745423a305fa55e1281ffe1d75322a6"
+        ],
+        [
+          41940576,
+          "7a3eb28d6a21633f1224c489f62da63694e416b83281a34f5fb8328e1966153e"
+        ],
+        [
+          18312536,
+          "66ce838acdd55becacee521f4adfb9d538870068fb8d6965103ecb514049593f"
+        ]
+      ]
+    },
+    "fibres-map.npz": {
+      "size": 177390,
+      "sha256": "3eae9ac8184a66683ff5b818722f6705c3300e57bfeaa1a80d00358e2276d13c",
+      "word": 1,
+      "span": 0,
+      "lanes": 1,
+      "blocks": [
+        [
+          177390,
+          "975091378548f18accc92b99534f62adce31d4b6b749aeed6ddc4e2129643a06"
+        ]
+      ]
+    },
+    "fibres.npy": {
+      "size": 253096328,
+      "sha256": "894aeebad570bcf8d401695e97ef0528e9dba555ec309d6e971d30b5fb268f7b",
+      "word": 4,
+      "span": 19080,
+      "lanes": 4,
+      "blocks": [
+        [
+          41937840,
+          "4f9317f4606520f7ee5c39341c9a1ce92f49567f32709883426565a93ed9da3d"
+        ],
+        [
+          41937840,
+          "8160d44e8c530732f1888f7a3d9392ff1d8cf556ecc09f0e28cf903ea2949103"
+        ],
+        [
+          41937840,
+          "f7bb1ddd7f43ef6ec3b5064a4d7b87d9603f1b77f9744f2bd72ee2b880014b62"
+        ],
+        [
+          41937840,
+          "663368b44c16208ba601988cd743e371c65b70e00c374283a0313d1564957565"
+        ],
+        [
+          41937840,
+          "86873f0dec6ddb97b68acf9c5e727af49695678d98ef48559c53adf83113a63b"
+        ],
+        [
+          41937840,
+          "915e9de6cf42947ae25d373342b420d01bdc198434b5c9592d8b1f3eb10589d8"
+        ],
+        [
+          1469288,
+          "4960d4b26b990cf8a05066cd27f90fed3f1502999a3bb18a421ae85eafd518c2"
+        ]
+      ]
+    },
+    "fibre-fit.npy": {
+      "size": 158384228,
+      "sha256": "8242a6ab915f3b0eb6dd819458fe8e6080ab47c091304eb5298fd26185f11d01",
+      "word": 2,
+      "span": 11940,
+      "lanes": 2,
+      "blocks": [
+        [
+          41933280,
+          "4b6ce2aa2604eed986ed356a3b89978ff9f746b8b68e03a00ff971fdc85b5dae"
+        ],
+        [
+          41933280,
+          "995e574b9134a2792eef8a2ecbf208d06058d66badb74fe5e8ce5e3eaee208b3"
+        ],
+        [
+          41933280,
+          "ac6254197d041d167d5b5657f5df191e85c8e659647ac77f6482edb2cb578fa6"
+        ],
+        [
+          32584388,
+          "2c62957e85f46b38d79658ef01ca551c118ba9ee2dcd13feb6a2a9819476adc5"
+        ]
+      ]
+    },
+    "fibre-row.npy": {
+      "size": 59016,
+      "sha256": "b7318c7e442972923baa179748bc8d0acb15943d111338f2e3b1f950937de0f8",
+      "word": 1,
+      "span": 0,
+      "lanes": 1,
+      "blocks": [
+        [
+          59016,
+          "2d0e6beeb94e991cc25c77a683af30266ad1d92d95af8926ccb8f6008eadf835"
+        ]
+      ]
+    },
+    "sewn.npy": {
+      "size": 37248248,
+      "sha256": "1053a2dcacd17ec4690202622126852e9fe817f5a6906ed30d93ae83133f2a53",
+      "word": 4,
+      "span": 2808,
+      "lanes": 4,
+      "blocks": [
+        [
+          37248248,
+          "a6d42e77c2f10c83b744fd9d237f2e9ad54f6165140afdf11f667fac27596c92"
+        ]
+      ]
+    },
+    "woven-outer-gown.npz": {
+      "size": 16446,
+      "sha256": "a48c244d858644565662e38da00b557622f7544118e4a1eaee5c70976d878591",
+      "word": 1,
+      "span": 0,
+      "lanes": 1,
+      "blocks": [
+        [
+          16446,
+          "574a14d3aa534d04edab6dc638df04350248296f4f68df31f7ca5b0ee8703ccb"
+        ]
+      ]
+    },
+    "woven-outer-gown.npy": {
+      "size": 317086688,
+      "sha256": "66a25222ca94338ebaf899d5eb934259df2b912bef7cd3e25486bbef3764fb2c",
+      "word": 2,
+      "span": 23904,
+      "lanes": 2,
+      "blocks": [
+        [
+          41927616,
+          "ccccea5c7164745e70ab4c0626ac376ff7075e207d525de7c58492f916826224"
+        ],
+        [
+          41927616,
+          "d65e1eccb847d80faa199a1773233d9cf7373327564c30a2275587968f6e2135"
+        ],
+        [
+          41927616,
+          "30c933f23718c219e89b08203d300b3e2389324ca59f815b5a9c54460c890172"
+        ],
+        [
+          41927616,
+          "b78889d5ad5b132b7fd75452386f17bd7baf9d3ffb99b056514a60303f8b719e"
+        ],
+        [
+          41927616,
+          "3c70c3467ef576ed7b0c115389247e1d945b91e2932cbfc1c7358799ef085d51"
+        ],
+        [
+          41927616,
+          "45a1a9cb5f4394f55b1d06506362d82f2fc6f2f7bca60ec324d59caf32d7c1f9"
+        ],
+        [
+          41927616,
+          "26869bfd71059881d659e34cb2461c66a00709ef224a6015d6476e0b9b91ffbc"
+        ],
+        [
+          23593376,
+          "0918fae3071af6616f00058006a4f78f14b52f387c5be78dfe81adb3bccfea7f"
+        ]
+      ]
+    },
+    "woven-petals-capeL.npz": {
+      "size": 2778,
+      "sha256": "e15ac25be04bdc56fc128992ee86ef3a304a7643f023aca660f4954e720a8eba",
+      "word": 1,
+      "span": 0,
+      "lanes": 1,
+      "blocks": [
+        [
+          2778,
+          "088de22ea193352133e5966c86a9fd3ba4edeaa648f6c7a55fa616485be133ca"
+        ]
+      ]
+    },
+    "woven-petals-capeL.npy": {
+      "size": 45127658,
+      "sha256": "886508165505d7dc7d1b8c33f3fd5218b4b19e7b3504ccb872a1147a8cca9d7a",
+      "word": 2,
+      "span": 3402,
+      "lanes": 2,
+      "blocks": [
+        [
+          41939856,
+          "035e220916721f8ddadbd995d771adcae966dd83bf6a04d8d37ccd00fe282e47"
+        ],
+        [
+          3187802,
+          "18f15e09bee7c464f07c03b3b4bee058bf66f14e7a9b53234d111d9d11ede54d"
+        ]
+      ]
+    },
+    "woven-petals-capeR.npz": {
+      "size": 2778,
+      "sha256": "a26e2962bdd17d0d330353071240859af732ea26bba0d0640db3e148ef3fec42",
+      "word": 1,
+      "span": 0,
+      "lanes": 1,
+      "blocks": [
+        [
+          2778,
+          "8e2b609c24b84d3db661dce18d093fbcdcd5ba4339c44f19be7f6a73a0a83929"
+        ]
+      ]
+    },
+    "woven-petals-capeR.npy": {
+      "size": 45127658,
+      "sha256": "9cc99d58cb539f81dc801069a71a746dd6be3994a9e5c5d7b653ef6161aa82bd",
+      "word": 2,
+      "span": 3402,
+      "lanes": 2,
+      "blocks": [
+        [
+          41939856,
+          "78a5109e180d321166f2a7e2f6d9e59deb48a2dc941598b60562d2b418147507"
+        ],
+        [
+          3187802,
+          "c5c5362fdeefa5737e97593b57972c5ab83148bf5766cec89b0965467f83be4e"
+        ]
+      ]
+    },
+    "woven-sleeves-silkL.npz": {
+      "size": 5398,
+      "sha256": "bf070e7e7f13f5f66d7599a85041989ec9cf26a5074dfc687219aea5cbc8c9b6",
+      "word": 1,
+      "span": 0,
+      "lanes": 1,
+      "blocks": [
+        [
+          5398,
+          "2f2ac5fe1919366cf891dcc34e4a35c5f7b5143c97d38c548b2d442bfea7f327"
+        ]
+      ]
+    },
+    "woven-sleeves-silkL.npy": {
+      "size": 97259108,
+      "sha256": "430667ab80fc503361db2853e072ef09de2a05c84cd827c4ed152dda3b2e06e3",
+      "word": 2,
+      "span": 7332,
+      "lanes": 2,
+      "blocks": [
+        [
+          41939040,
+          "07db1732748ea63eefe89616864a6dbe9ffab9aefc03f532c2f5f703b1b53fb1"
+        ],
+        [
+          41939040,
+          "dcf34bc6bc9cc130f0c303991e84aed10d29abd0e2763df11d68abd55366df66"
+        ],
+        [
+          13381028,
+          "da193182fcd635f6cd47b17f2f9bce390fcb56cc39d732fe57745b03d4f3c989"
+        ]
+      ]
+    },
+    "woven-sleeves-silkR.npz": {
+      "size": 6098,
+      "sha256": "14255a3b6e51bc9ec46af285284f47e4c087175b61a8e52b62dfa6753df94a30",
+      "word": 1,
+      "span": 0,
+      "lanes": 1,
+      "blocks": [
+        [
+          6098,
+          "e6021e86370deb72a46d14ac00a0975d2b4cabb85aba16ef8f6f9f07f4d25fbb"
+        ]
+      ]
+    },
+    "woven-sleeves-silkR.npy": {
+      "size": 111187358,
+      "sha256": "b41fe9697e7272ec7ef166b1fcc1ddcbcfeead102297242da8530d392744c75c",
+      "word": 2,
+      "span": 8382,
+      "lanes": 2,
+      "blocks": [
+        [
+          41935146,
+          "9e18a4758d102b0bc9a086ce28877b918c9b52f0b32069a3f97699ecd45d3d54"
+        ],
+        [
+          41935146,
+          "66ead99d7797362cd2f832ea7e891f0e4618029bb2471bc19dab352a4b8fb708"
+        ],
+        [
+          27317066,
+          "eeab8d106b284e4d12fcd9a1d499822077cf3641393eac37ecab924c2d634623"
+        ]
+      ]
+    }
+  }
+}

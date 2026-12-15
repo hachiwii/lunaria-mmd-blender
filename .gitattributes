@@ -6,3 +6,8 @@
 *.glb binary -delta
 *.png binary -delta
 *.jpg binary -delta
+
+*.zlib binary -delta
+*.glsl text eol=lf
+*.vert text eol=lf
+*.py text eol=lf
