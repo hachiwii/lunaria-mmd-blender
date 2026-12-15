@@ -1,0 +1,81 @@
+# 云阙蝶舞 · Lunaria
+
+白龙少女 Yue 在天空城演绎《極楽浄土》。主工程包含角色、场景、材质、动画、镜头和灯光。MMD 动作已重定向到 Yue 的 286 根骨骼，表情、手足 IK 和服饰动态可以在 Blender 中继续编辑。
+
+**入口是仓库根目录的 `Lunaria.blend`。** 用 Blender 4.3.2 打开，按 **F12** 渲染当前帧。无需安装 MMD 插件、Git LFS 或 Python 依赖，也无需重新解算物理。
+
+## 从零渲染一帧
+
+安装 [Blender 4.3.2](https://download.blender.org/release/Blender4.3/) 和 Git。将 Blender 可执行文件加入 PATH 后，在终端运行以下命令。
+
+```sh
+git clone https://github.com/hachiwii/lunaria-mmd-blender.git
+cd lunaria-mmd-blender
+blender -b Lunaria.blend -f 1009
+```
+
+渲染结果写入 `renders/Yue_01009.png`。如果用 GitHub 的 **Download ZIP**，完整解压后再进入包含 `Lunaria.blend` 的目录，执行最后一条命令即可。
+
+通过界面渲染时，在时间线输入帧号。按 **F12** 查看静帧，再用「图像 → 另存为」保存。按 **Ctrl + F12** 可按输出设置批量渲染动画。笔记本电脑可先将「输出属性 → 分辨率」的百分比调至 50%，再将「渲染属性 → 采样 → 渲染」的最大采样数调至 4。
+
+## 渲染一段或全曲
+
+以下两条命令任选其一。在 Blender 中，开始帧和结束帧都计入输出。请把 `-a` 或 `-f` 放在所有渲染选项之后。
+
+```sh
+# 第 6352 至 6411 帧，共 60 帧，时长 1 秒
+blender -b Lunaria.blend -o "//renders/waist/Yue_#####" -s 6352 -e 6411 -a
+
+# 全曲
+blender -b Lunaria.blend -a
+```
+
+| 参数 | 默认设置 |
+| --- | --- |
+| 画面 | 1920 × 1080，RGB PNG 序列 |
+| 渲染器 | Cycles，CPU，42 采样，Standard 色彩变换 |
+| 时间线 | 第 1 至 13,116 帧，60 fps，共 3 分 38.6 秒 |
+| 相机 | 一台动画相机，67 个镜头标记 |
+| 输出 | 相对主文件的 `renders/`，保留已有帧 |
+
+重复批量渲染前可换一个输出目录，或在「输出属性」开启覆盖。全曲需要较长时间和足够的磁盘空间。若已配置兼容的 GPU，可在 Blender 的偏好设置中启用 Cycles 计算设备，再把渲染属性中的设备改为 GPU。
+
+## 工作目录
+
+| 路径 | 内容 |
+| --- | --- |
+| `Lunaria.blend` | 主场景。含可编辑的身体与手指动作、面部形态键、IK 控制器、天空城、灯光、镜头和几何节点 |
+| `model/Yue.blend` | 独立角色，含绑定和内嵌纹理，便于重新摆姿和制作其他动作 |
+| `model/Yue.glb` | 同一角色的通用 glTF 2.0 模型，含骨架及表情形态键 |
+| `motion/Dragon.blend` | 头发、呆毛、翅膀与尾巴的动作库 |
+| `motion/Silk.blend` | 长袖与裙摆的动作库 |
+| `motion/Ornaments.blend` | 腰牌、流苏及其他挂饰的动作库 |
+| `deformation/` | 13 张逐顶点位移数据纹理，供几何节点按帧读取。请保持非色彩数据和原始尺寸 |
+| `environment/` | 昼、暮、夜三套天空、玻璃地面、窗饰和建筑材质所用的纹理 |
+
+**移动工程时请保持目录结构。** 链接动作和纹理均按相对路径读取。若模型缺少动态或材质变成品红色，先用「文件 → 外部数据 → 报告丢失的文件」检查目录是否齐全。独立角色文件只包含模型，完整舞蹈请打开主场景。
+
+## 调整动作
+
+- 选中骨架 `Yue`。身体、手指及扭转辅助骨的动作位于 `Yue · Performance`。在非线性动画编辑器里可以单独静音 Dragon、Silk 或 Ornaments 轨道。修改链接动作曲线前先创建本地副本。
+- 在「10 · IK 修正」集合中选择 `IK.HandL`、`IK.HandR`、`IK.FootL` 或 `IK.FootR`。自定义属性 `IK` 默认 0 表示使用烘焙轨迹，调至 1 后可以用 G 和 R 修正末端位置与朝向。用关键帧控制修正区间。
+- 表情位于 `Yue.Face.Motion` 的形态键。服饰、发束和腰链在蒙皮之后还有几何节点位移，可调整修改器的 `Influence`。这些数据按当前舞步预先计算，大幅更改姿势或时序后需要重新检查接触关系。
+- 推荐检查第 856 帧的翻腕、第 5692 帧的转身、第 6159 帧的收步和第 6352 帧的腰牌。使用原生 Cycles 材质与合成节点，其他渲染管线的描边和粒子效果可能不同。
+
+## 合成视频与配乐
+
+可选安装 [FFmpeg](https://ffmpeg.org/)。在全曲 PNG 序列生成后运行以下命令即可得到无声视频。
+
+```sh
+ffmpeg -framerate 60 -start_number 1 -i "renders/Yue_%05d.png" -frames:v 13116 -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart "renders/Lunaria.mp4"
+```
+
+如有自行取得使用权的对应录音，将音乐起点与 Blender 第 1 帧对齐。以下示例假定本地音乐文件名为 `music.wav`。
+
+```sh
+ffmpeg -i "renders/Lunaria.mp4" -i "music.wav" -map 0:v:0 -map 1:a:0 -c:v copy -af "volume=-6.7dB,apad" -c:a aac -b:a 192k -shortest -movflags +faststart "renders/Lunaria-music.mp4"
+```
+
+## 署名
+
+曲目为 GARNiDELiA《極楽浄土》，编舞为みうめ。动作来源为 DST-LSJ 的 MMD-to-Spine 示例，已针对角色比例、高跟鞋、手部动作和附属部件做重定向。仓库提供 Blender 原生动画，未收录原始 VMD 或歌曲录音。角色造型、音乐、动作和标识的权利归各自权利人所有。对外发布或再分发前请确认相应授权。
