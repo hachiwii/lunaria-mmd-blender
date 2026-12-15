@@ -222,7 +222,7 @@ def lens(row, size=(1920, 1080)):
     return Camera(size, row[:3], *row[3:10])
 
 
-from meshdata import skin4
+from meshdata import skin_vertices
 from numba import njit, prange
 
 
@@ -231,7 +231,7 @@ def project_bounds(mats, times, poses, p, n, j, w, flags):
     out = np.zeros((len(mats), 5, 4))
     for f in prange(len(mats)):
         xyz = np.empty((len(p), 6), np.float32)
-        skin4(p, n, j, w, poses[times[f]], xyz)
+        skin_vertices(p, n, j, w, poses[times[f]], xyz)
         out[f, :, 0] = 1.0e8
         out[f, :, 1] = 1.0e8
         out[f, :, 2] = -1.0e8

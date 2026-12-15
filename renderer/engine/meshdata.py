@@ -133,16 +133,29 @@ class MeshData:
                     )
                 coords.append(ped)
                 norm.append(read(att["NORMAL"]))
-                joints.append(mark[read(att["JOINTS_0"])])
-                weight.append(read(att["WEIGHTS_0"]))
+                # Preserve all glTF influences at the transition between the
+                # two spine bones and the new chest pairs.
+                groups = sorted(int(k[7:]) for k in att if k.startswith("JOINTS_"))
+                joints.append(mark[np.hstack([read(att[f"JOINTS_{i}"]) for i in groups])])
+                weight.append(np.hstack([read(att[f"WEIGHTS_{i}"]) for i in groups]))
                 tri.append(read(piece["indices"]).reshape(-1, 3).astype("i") + start)
                 start += n
             self.meshes[mesh["name"][4:]] = slice(begin, start)
         self.co = np.vstack(coords).astype("f")
         self.norm = np.vstack(norm).astype("f")
         self.att = np.vstack(materials).astype("f")
-        self.joints = np.vstack(joints).astype("i")
-        self.weights = np.vstack(weight).astype("f")
+        slots = max(x.shape[1] for x in joints)
+
+        def stack_channels(parts, dtype):
+            result = np.zeros((len(self.co), slots), dtype)
+            row = 0
+            for x in parts:
+                result[row : row + len(x), : x.shape[1]] = x
+                row += len(x)
+            return result
+
+        self.joints = stack_channels(joints, "i")
+        self.weights = stack_channels(weight, "f")
         self.indices = np.vstack(tri).astype("i")
         assert np.abs(self.weights.sum(1) - 1).max() < 2.0e-6
         self.skinin = self.co.copy()
@@ -188,7 +201,7 @@ class MeshData:
     def skin(self, transform, face=None, detail=None, frame=0):
         pos = self.morphs(face)
         out = np.empty((len(pos), 6), "f")
-        skin4(pos, self.norm, self.joints, self.weights, transform, out)
+        skin_vertices(pos, self.norm, self.joints, self.weights, transform, out)
         if detail is not None:
             detail.deform(out, frame, transform)
         restore_normals(self.folds, self.flex, self.face0, self.joints, self.weights, transform, out)
@@ -233,14 +246,14 @@ from numba import njit
 
 
 @njit(cache=True, fastmath=True)
-def skin4(p, n, bi, bw, m, out):
+def skin_vertices(p, n, bi, bw, m, out):
     for i in range(len(p)):
         x, y, z = p[i]
         a, b, c = n[i]
         for j in range(3):
             s = 0.0
             t = 0.0
-            for k in range(4):
+            for k in range(bi.shape[1]):
                 f = bw[i, k]
                 if f == 0.0:
                     continue
@@ -275,7 +288,7 @@ def restore_normals(tri, used, ref, bi, bw, m, out):
         # Account for the rest angle of the pleat relative to the base normal.
         for p in (i, j, k):
             ox = oy = oz = 0.0
-            for h in range(4):
+            for h in range(bi.shape[1]):
                 w = bw[p, h]
                 if w == 0:
                     continue

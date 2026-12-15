@@ -10,6 +10,72 @@ def point(angle, radius, y):
     return radial(pi - rad * angle, radius, y)
 
 
+def _parapet(b, side):
+    """An open arcade above the sill, in units of one span."""
+    z = 0.098 * side
+    b.box([0, 0.024, z], [1, 0.014, 0.027], M.Pearl)
+    b.box([0, 0.096, z], [1, 0.014, 0.032], M.Gold)
+    # Recess the ribs behind the front of the capstone. The blue-grey
+    # underside separates them from the pale towers beyond.
+    b.box([0, 0.084, z], [1, 0.010, 0.023], M.Slate, 0.86)
+    pier = Stone()
+    pier.lathe(
+        O,
+        [(0.023, 0.017, 0.78), (0.041, 0.019), (0.052, 0.013),
+         (0.079, 0.013), (0.090, 0.021), (0.100, 0.020)],
+        M.Pearl, 6,
+    )
+    pier.band(O, 0.100, 0.111, 0.022, 0.018, M.DeepGold, 6)
+    pier = pier.array()
+    for k in range(-3, 4):
+        b.place(pier, (k / 8, 0, z))
+        if k % 2 == 0:
+            b.orb([k / 8, 0.114, z], [0.015, 0.022, 0.015], M.Light, 7, 4)
+    for k in range(-3, 3):
+        b.tube(
+            [[(k + x) / 8, h, z] for x, h in
+             [(0.06, 0.033), (0.21, 0.059), (0.5, 0.085), (0.79, 0.059), (0.94, 0.033)]],
+            [0.011, 0.009, 0.007, 0.009, 0.011], M.Pearl, 5, ref=[0, 0, 1],
+        )
+
+
+def _abutment(b):
+    """Separate stepped collars, inset lancets and a lantern below the pier."""
+    b.lathe(
+        O,
+        [(-0.052, 0.155, 0.72), (-0.017, 0.169), (0.022, 0.173),
+         (0.055, 0.204), (0.073, 0.203), (0.085, 0.180, 0.82)],
+        M.Marble, 24,
+    )
+    b.band(O, 0.050, 0.063, 0.207, 0.207, M.Gold, 24)
+    b.lathe(
+        O,
+        [(-0.775, 0.115), (-0.700, 0.136), (-0.654, 0.136, 0.86),
+         (-0.626, 0.113, 0.68)],
+        M.Enamel, 16, cols=8,
+    )
+    b.band(O, -0.703, -0.679, 0.140, 0.140, M.Pearl, 16)
+    for side in (-1, 1):
+        b.place(crystal_shard(6), [0, -0.312, side * 0.143],
+                [0.092, 0.177, 0.044], paint={M.Crystal: M.Opaline})
+        for s in (-1, 1):
+            b.tube(
+                [[s * x, y, z * side] for x, y, z in
+                 [(0, -0.60, 0.130), (0.046, -0.45, 0.138), (0.060, -0.28, 0.145),
+                  (0.055, -0.20, 0.150), (0, -0.082, 0.158)]],
+                [0.011, 0.008, 0.010, 0.012, 0.018], M.Gold, 6, ref=[0, 0, 1],
+            )
+            # Carry the arch to the springing of the buttress.
+            b.tube(
+                [[s * x, y, side * 0.106] for x, y in
+                 [(0.081, -0.638), (0.098, -0.435), (0.141, -0.322),
+                  (0.191, -0.263), (0.235, -0.230)]],
+                [0.019, 0.019, 0.017, 0.013, 0.005], M.Pearl, 6, ref=[0, 0, 1],
+            )
+    b.ring((0, -1.13, 0), 0.084, 0.010, M.Gold, None, 20, 5)
+    b.band(O, -1.449, -1.362, 0.030, 0.046, M.Gold, 10)
+
+
 def bridge(city, name, a, b, goal=2100.0, rich=False):
     # The two rampart platforms connect along a shallow, stepped viaduct.
     delta = b - a
@@ -27,18 +93,21 @@ def bridge(city, name, a, b, goal=2100.0, rich=False):
         width * 0.51,
         width * 0.13,
         width * 0.18,
-        14 if rich else 9,
+        44 if rich else 16,
         rich,
     )
-    block.box([0.0, 0.0, 0.0], [width * 1.013, 0.044 * width, 0.24 * width], M.Pearl)
-    block.box([0.0, -0.034 * width, 0.0], [width * 1.013, 0.03 * width, 0.232 * width], M.Gold)
+    block.box([0.0, 0.0, 0.0], [width * 1.0, 0.044 * width, 0.24 * width], M.Pearl)
+    block.box([0.0, -0.034 * width, 0.0], [width * 1.0, 0.03 * width, 0.232 * width], M.Gold)
     for k in [-1, 1]:
-        block.box(
-            [0.0, 0.043 * width, 0.096 * width * k], [width, 0.042 * width, 0.018 * width], M.Pearl
-        )
-        block.box(
-            [0.0, 0.070 * width, 0.096 * width * k], [width, 0.011 * width, 0.024 * width], M.Gold
-        )
+        if rich:
+            rail = Stone()
+            _parapet(rail, k)
+            block.place(rail, scale=width)
+        else:
+            block.box([0, 0.043 * width, 0.096 * width * k],
+                      [width, 0.042 * width, 0.018 * width], M.Pearl)
+            block.box([0, 0.070 * width, 0.096 * width * k],
+                      [width, 0.011 * width, 0.024 * width], M.Gold)
     block.lathe(
         (-width * 0.5, 0, 0),
         [
@@ -50,7 +119,7 @@ def bridge(city, name, a, b, goal=2100.0, rich=False):
             (0.17 * width, 0.129 * width),
         ],
         M.Limestone,
-        8,
+        20,
     )
     block.lathe(
         (-width * 0.5, 0, 0),
@@ -60,7 +129,7 @@ def bridge(city, name, a, b, goal=2100.0, rich=False):
             (-0.69 * width, 0.11 * width),
         ],
         M.Gold,
-        8,
+        20,
     )
     block.box(
         [-width * 0.5, -width * 0.299, 0.0],
@@ -68,10 +137,13 @@ def bridge(city, name, a, b, goal=2100.0, rich=False):
         M.Pearl,
         0.86,
     )
-    block.place(spire(2, 2), [-0.5 * width, 0.032 * width, 0.0], 0.149 * width)
+    block.place(spire(2, 1 if rich else 2), [-0.5 * width, 0.032 * width, 0.0], 0.149 * width)
     if rich:
         # Lantern chain below each counterweight.
         x = -0.5 * width
+        footing = Stone()
+        _abutment(footing)
+        block.place(footing, [x, 0, 0], width)
         block.lathe(
             (x, 0, 0),
             [
@@ -80,7 +152,7 @@ def bridge(city, name, a, b, goal=2100.0, rich=False):
                 (-0.975 * width, 0.074 * width),
             ],
             M.Gold,
-            8,
+            16,
         )
         block.lathe(
             (x, 0, 0),
@@ -103,12 +175,6 @@ def bridge(city, name, a, b, goal=2100.0, rich=False):
                 block.box(
                     [x + 0.068 * width * dx, -width * 0.26, 0.128 * width * z],
                     [0.016 * width, 0.50 * width, 0.028 * width],
-                    M.Gold,
-                )
-            for i in range(9):
-                block.box(
-                    [width * (i - 4) / 9, 0.04 * width, 0.097 * width * z],
-                    [0.021 * width, 0.09 * width, 0.025 * width],
                     M.Gold,
                 )
     data = block.array()
@@ -145,7 +211,7 @@ def build():
         castle = island(17 + i, lod, kind, (-0.52, 0.31, 0.57) if i % 3 == 0 else (0.4, -0.14))
         if i in (0, 3, 5, 6, 8, 11):
             compass(castle, np.array([0.0, 0.814, -0.147]), 1.17, ymat(0.24) @ xmat(1.195), 1)
-            castle.ring([0, 0.767, 0], 0.812, 0.009, M.Gold, zmat(0.33) @ xmat(-0.31), 67, 5)
+            castle.ring([0, 0.767, 0], 0.812, 0.009, M.Gold, zmat(0.33) @ xmat(-0.31), 144, 7)
         c.add("Court%02d" % i, castle, p, scale, ymat(-a * rad))
     for j, (u, v) in enumerate([(0, 1), (3, 4), (6, 7), (8, 9), (10, 11), (11, 12)]):
         bridge(c, "Road%d" % j, centers[u], centers[v], 2400 if u != 0 else 2560.0, True)

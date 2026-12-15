@@ -5,7 +5,7 @@ import subprocess
 import numpy as np
 
 
-def movie(output, size, fps, indices, render, music=None):
+def movie(output, size, fps, indices, render, music=None, output_size=None):
     command = [
         "ffmpeg",
         "-hide_banner",
@@ -44,13 +44,17 @@ def movie(output, size, fps, indices, render, music=None):
         ]
     else:
         command += ["-an"]
+    scale = "scale="
+    if output_size and output_size != size:
+        # Resolve the complete OpenGL frame directly into the final encode.
+        scale += "%d:%d:flags=lanczos+accurate_rnd:" % output_size
     command += [
         "-map_metadata",
         "-1",
         "-filter_threads",
         "2",
         "-vf",
-        "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+        scale + "out_color_matrix=bt709:out_range=tv,format=yuv420p",
         "-color_primaries",
         "bt709",
         "-colorspace",

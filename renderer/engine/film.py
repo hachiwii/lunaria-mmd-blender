@@ -18,12 +18,14 @@ class Film:
         ss=1.8,
         shadow=4096,
         reflection="original",
+        chest_scale=1.5,
+        chest_profile="damped",
     ):
         self.folder = Path(folder)
         self.size = size
         self.ctx = ctx = context()
         self.actor = Actor(ctx, ss)
-        self.take = Take(self.folder / source)
+        self.take = Take(self.folder / source, chest_scale=chest_scale, chest_profile=chest_profile)
         self.take.contacts(self.actor.mesh)
         self.details = None
         if (self.folder / "fibres.npy").is_file() or any(self.folder.glob("woven-*.npz")):

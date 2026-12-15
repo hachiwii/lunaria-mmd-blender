@@ -1,6 +1,7 @@
 """Render the Lunaria performance in the standalone OpenGL pipeline."""
 
 import argparse
+import math
 import os
 from pathlib import Path
 import shutil
@@ -27,6 +28,18 @@ def options():
     p.add_argument("--end", type=int, help="Last frame, required with --start")
     p.add_argument("--height", type=int, choices=(360, 540, 720, 900, 1080, 1440, 2160), default=540)
     p.add_argument("--ss", type=float, default=2.0, help="Character supersampling per axis, 1 to 3")
+    p.add_argument(
+        "--chest-scale", type=float, default=1.5,
+        help="Peak travel relative to the initial bake. Default 1.5 (+50%%), 0 disables it.",
+    )
+    p.add_argument(
+        "--chest-profile", choices=("damped", "original"), default="damped",
+        help="Use the re-solved spring motion or the original motion for comparison.",
+    )
+    p.add_argument(
+        "--frame-ss", type=int, choices=(1, 2), default=1,
+        help="Render the full scene, effects and lettering at 1x or 2x per axis before output",
+    )
     p.add_argument("--out", type=Path, help="Output PNG or MP4, defaults to renders/")
     p.add_argument(
         "--force", action="store_true", help="Replace an existing output after a successful render"
@@ -54,12 +67,19 @@ def options():
         p.error(f"Expected 1 <= first <= last <= {LAST}.")
     if not 1 <= a.ss <= 3:
         p.error("--ss must be between 1 and 3.")
+    if not math.isfinite(a.chest_scale) or a.chest_scale < 0:
+        p.error("--chest-scale must be finite and nonnegative.")
+    if a.height * a.frame_ss > 2160:
+        p.error("Internal resolution cannot exceed 2160p. Reduce --frame-ss or --height.")
     if a.verify:
         if a.out or a.music or a.overlay:
             p.error("--verify does not take input or output media.")
         return a
     if a.overlay:
-        if a.frame is None or a.no_titles or a.reflection != "original":
+        if (
+            a.frame is None or a.no_titles or a.reflection != "original"
+            or a.frame_ss != 1 or a.chest_scale != 1.5 or a.chest_profile != "damped"
+        ):
             p.error("--overlay requires --frame and cannot change 3D settings.")
         if not a.overlay.is_file():
             p.error(f"No input image at {a.overlay}")
@@ -72,6 +92,8 @@ def options():
         p.error("MP4 output requires FFmpeg with libx264 on PATH.")
     if a.out is None:
         label = f"{a.frame:05d}" if ext == ".png" else f"{a.start:05d}-{a.end:05d}"
+        if a.chest_scale != 1.5 or a.chest_profile != "damped":
+            label += f"_{a.chest_profile}-{a.chest_scale:g}x"
         a.out = ROOT / "renders" / (("Titled_" if a.overlay else "GLSL_") + label + ext)
     if a.out.suffix.lower() != ext:
         p.error(f"Expected {ext} output.")
@@ -111,8 +133,12 @@ def run(a, output):
     from world import pixels
 
     folder = prepare(a.cache, verify=a.verify)
-    size = (a.height * 16 // 9, a.height)
-    film = Film(folder, size=size, ss=a.ss, shadow=4096, reflection=a.reflection)
+    output_size = (a.height * 16 // 9, a.height)
+    size = tuple(n * a.frame_ss for n in output_size)
+    film = Film(
+        folder, size=size, ss=a.ss, shadow=4096, reflection=a.reflection,
+        chest_scale=a.chest_scale, chest_profile=a.chest_profile,
+    )
     # Fixed view buffers make UV sampling independent of earlier shots.
     film.actor.ensure(*(round(n * a.ss) for n in size))
     with np.load(folder / "camera.npz") as camera:
@@ -122,7 +148,8 @@ def run(a, output):
     if film.take.names != film.actor.mesh.bone_order:
         raise ValueError("Bone order does not match the baked animation.")
     print(
-        f"{film.ctx.info['GL_RENDERER']} | {len(first) - 1} shots | {len(path)} frames | {FPS} fps",
+        f"{film.ctx.info['GL_RENDERER']} | {len(first) - 1} shots | {len(path)} frames | {FPS} fps"
+        f" | chest {a.chest_profile} x{a.chest_scale:g}",
         flush=True,
     )
     if a.verify:
@@ -136,11 +163,14 @@ def run(a, output):
         return film.scripted(index, cam)
 
     if a.frame is not None:
-        Image.fromarray(render(a.frame - 1)).save(output)
+        image = Image.fromarray(render(a.frame - 1))
+        if size != output_size:
+            image = image.resize(output_size, Image.Resampling.LANCZOS)
+        image.save(output)
     else:
         from renderer.video import movie
 
-        movie(output, size, FPS, range(a.start - 1, a.end), render, a.music)
+        movie(output, size, FPS, range(a.start - 1, a.end), render, a.music, output_size)
 
 
 def main():

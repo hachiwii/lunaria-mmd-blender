@@ -8,12 +8,14 @@ vec4 letter(vec2 uv){
 void main(){
     vec3 c=textureLod(screen,q,0.).rgb;
     vec2 origin=mix(vec2(.239,.489),vec2(.256,.523),outro);
-    vec2 uv=.5+(q-origin)*vec2(1.,-1.7/1.7777778)*scale;
+    // The five-row coda is taller than the opening. Use each plate's own aspect.
+    vec2 plateSize=vec2(textureSize(lettering,0));
+    vec2 uv=.5+(q-origin)*vec2(1.,-plateSize.x/plateSize.y/1.7777778)*scale;
     float a=opacity*(1.-smoothstep(reveal,reveal+.143,uv.x+uv.y*.14));
     vec4 plate=letter(uv);
     vec2 d=q-origin;
     d.x*=1.86;
-    float fall=exp(-dot(d,d*vec2(4.42,6.13)));
+    float fall=exp(-dot(d,d*vec2(4.42,mix(6.13,4.06,outro))));
     float wash=(.672+.067*outro)*fall+.152*(1.-smoothstep(0.,.496,q.x));
     vec3 filtered=textureLod(screen,q,3.951).rgb;
     vec3 dye=mix(vec3(.084,.104,.273),vec3(.197,.118,.353),1.-q.y);

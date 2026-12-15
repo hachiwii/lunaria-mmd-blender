@@ -17,6 +17,8 @@ FILES = [
     "firmament.rgba",
     "inlay.rgba",
     "dance60.npz",
+    "chest.npy",
+    "chest-damped.npy",
     "chain.npy",
     "fibres-map.npz",
     "fibres.npy",
