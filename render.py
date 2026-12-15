@@ -34,7 +34,7 @@ def options():
     p.add_argument("--no-titles", action="store_true", help="Skip opening, credits and their fades")
     p.add_argument(
         "--reflection",
-        choices=("original", "off"),
+        choices=("original", "clear", "off"),
         default="original",
         help="Character reflection only. The environment and contact shadow remain.",
     )

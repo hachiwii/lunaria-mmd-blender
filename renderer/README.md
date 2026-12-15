@@ -25,7 +25,8 @@ python render.py --verify
 # 在 Linux 的 Mesa 环境中用 CPU 绘制
 LIBGL_ALWAYS_SOFTWARE=1 python render.py --frame 3079 --out renders/face.png
 
-# 只检查人物在地面的倒影，保留天空城反射、水波和脚底阴影
+# 同一镜头单独渲染清晰倒影，再输出关闭人物倒影的画面
+python render.py --frame 225 --reflection clear --out renders/clear.png
 python render.py --frame 225 --reflection off --out renders/no-reflection.png
 
 # 片尾署名及同帧无字版
@@ -34,6 +35,16 @@ python render.py --frame 12916 --height 1080 --no-titles --out renders/clean.png
 ```
 
 若出现 `eglInitialize` 或上下文创建失败，检查本机 EGL 驱动是否支持 OpenGL 4.3，Linux 可尝试上述 Mesa 命令。若报告分块缺失或损坏，从同一提交恢复报错的文件，再执行 `--verify`。输出文件已存在时默认停止，可指定新路径或加 `--force`。静帧用 PNG，视频用 MP4。
+
+## 查看水面倒影
+
+建议对照第 225 帧和第 11,871 帧的鞋尖和裙摆。人物在画面中的位置越低，镜头内能容纳的倒影越少。第 6,397 帧是腰部特写，看不到舞台地面。
+
+| 参数 | 人物倒影 |
+| --- | --- |
+| `--reflection original` | 默认设置。镜像绘制人物几何，颜色来自主视角。与背景反射共用低分辨率纹理，经过高度衰减、水色和脚底阴影混合。用于复现试映版 |
+| `--reflection clear` | 从镜面下方重新着色，重新判断裙摆、鞋跟与里衬的遮挡。独立计算深度、描边和离地模糊，人物反射采用 1.5 倍线性采样。占用额外显存，使用中心时刻姿态 |
+| `--reflection off` | 单独移除人物倒影，保留天空城反射、脚底阴影、金线和水波 |
 
 ## 片段、全曲与音轨
 

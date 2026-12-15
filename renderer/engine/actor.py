@@ -251,6 +251,7 @@ class Actor:
         self.rect = [int(x0), int(y0), ww, hh]
         self.region = (0, 0, w, h)
         drop = (int(x0), int(cam.h - y1), ww, hh)
+        self.pose = skinned  # Central exposure is last, reuse it for the optional mirror.
         self.buffer.write(np.ascontiguousarray(skinned, dtype="f"))
         key = cam.view[:3, :3].T @ np.array(light["keyL"])
         lo = skinned[:, :3].min(0)

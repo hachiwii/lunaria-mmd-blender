@@ -68,12 +68,74 @@ class Lake:
         self.sp = ctx.program(vertex_shader=mirror_v, fragment_shader=mirror_f)
         self.va_sh = attribute(ctx, self.sh, actor)
         self.va_sp = attribute(ctx, self.sp, actor, True)
-        self.glass = ctx.program(vertex_shader=quad_v, fragment_shader=shader("lake"))
+        source = shader("lake")
+        if reflection == "clear":
+            source = source.replace("#version 430", "#version 430\n#define CLEAR_MIRROR", 1)
+            # Reuse immutable meshes, programs, textures and current pose. Private
+            # colour / depth targets avoid changing the main exposure.
+            self.under = copy(actor)
+            self.under.ss = 1.5
+            self.under.stage = None
+            # Keep the sampling grid identical for a single frame and a sequence.
+            self.under.ensure(round(w * self.under.ss), round(h * self.under.ss))
+        self.glass = ctx.program(vertex_shader=quad_v, fragment_shader=source)
         self.full = ctx.vertex_array(self.glass, [])
         self.plate = firmament_sq(ctx, Path(folder) / "inlay.rgba")
         self.plate.build_mipmaps()
         self.plate.anisotropy = 4.0
         self.sh["pivot"].value = tuple(CENTER[[0, 2]])
+
+    def borrow_colour(self, cam, refl, env):
+        ctx = self.ctx
+        # Draw a reflected duplicate with colour borrowed from the shaded hero pass.
+        self.actor.painted.color.use(0)
+        x, y, w, h = self.actor.rect
+        drop = x, cam.h - y - h, w, h
+        self.sp["feed"].write(mat(cam.crop(drop)))
+        self.sp["vp"].write(mat(cam.clip(32.0, 125000.0) @ refl.view))
+        self.sp["actor"].value = 0
+        self.sp["inset"].value = (
+            self.actor.region[2] / self.actor.painted.w,
+            self.actor.region[3] / self.actor.painted.h,
+        )
+        self.sp["ambient"].value = env["keyTint"]
+        ctx.enable_only(gl.DEPTH_TEST | gl.BLEND)
+        ctx.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA
+        self.va_sp.render()
+
+    def paint_mirror(self, cam, refl, env):
+        """Re-shade visible geometry from below the water plane with correct occlusion."""
+        g = self.glass
+        actor = self.under
+        pose = self.actor.pose
+        refl.target = cam.target * [1.0, -1.0, 1.0]
+        pix = refl.project(pose[:, :3])
+        lo = np.maximum(0, pix.min(axis=0).astype(int) - 7)
+        hi = np.minimum((cam.w, cam.h), pix.max(axis=0).astype(int) + 8)
+        g["mirrorVisible"].value = int(np.all(hi > lo))
+        if np.any(hi <= lo):
+            return
+        # Keep the key and rim fixed in the world. Reflection reverses winding.
+        light = lighting(env, cam)
+        rotate = refl.view[:3, :3] @ cam.view[:3, :3].T
+        for key in ("keyL", "rimL"):
+            light[key] = tuple(rotate @ light[key])
+        actor.painted.fbo.use()
+        actor.painted.fbo.clear(0, 0, 0, 0)
+        winding = self.ctx.front_face
+        self.ctx.front_face = "cw" if winding == "ccw" else "ccw"
+        try:
+            x, y, w, h = actor.draw(pose, refl, light, window=(*lo, *hi))
+        finally:
+            self.ctx.front_face = winding
+        actor.painted.color.build_mipmaps()
+        actor.painted.color.use(4)
+        actor.stage.depth.use(5)
+        g["mirrorInk"].value = 4
+        g["mirrorZ"].value = 5
+        g["mirrorRect"].value = x / cam.w, (cam.h - y - h) / cam.h, w / cam.w, h / cam.h
+        g["mirrorScale"].value = (actor.region[2] / actor.painted.w, actor.region[3] / actor.painted.h)
+        g["mirrorFocus"].value = cam.D
 
     def draw(self, target, cam, env, soles, impacts, mask=None):
         ctx = self.ctx
@@ -103,22 +165,10 @@ class Lake:
             if mask is not None
             else (self.world.items[:, 2] != 1),
         )
-        # Draw a reflected duplicate with colour borrowed from the shaded hero pass.
-        self.actor.painted.color.use(0)
-        x, y, w, h = self.actor.rect
-        drop = x, cam.h - y - h, w, h
-        self.sp["feed"].write(mat(cam.crop(drop)))
-        self.sp["vp"].write(mat(cam.clip(32.0, 125000.0) @ refl.view))
-        self.sp["actor"].value = 0
-        self.sp["inset"].value = (
-            self.actor.region[2] / self.actor.painted.w,
-            self.actor.region[3] / self.actor.painted.h,
-        )
-        self.sp["ambient"].value = env["keyTint"]
-        ctx.enable_only(gl.DEPTH_TEST | gl.BLEND)
-        ctx.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA
-        if self.reflection != "off":
-            self.va_sp.render()
+        if self.reflection == "original":
+            self.borrow_colour(cam, refl, env)
+        elif self.reflection == "clear":
+            self.paint_mirror(cam, refl, env)
         self.mirror.color.build_mipmaps()
         target.fbo.use()
         ctx.viewport = (0, 0, target.w, target.h)

@@ -7,6 +7,33 @@ uniform vec4 impacts[4];
 uniform vec3 soles[2];
 uniform vec2 pivot;
 uniform float radius;
+#ifdef CLEAR_MIRROR
+uniform sampler2D mirrorInk,mirrorZ;
+uniform vec4 mirrorRect;
+uniform vec2 mirrorScale;
+uniform float mirrorFocus;
+uniform bool mirrorVisible;
+
+// mirrorZ stores linear eye depth relative to the focus plane. Recover
+// vertical distance to the water using the unnormalised reflected ray.
+vec4 mirrorFigure(vec2 uv,float fresnel) {
+    if(!mirrorVisible) return vec4(0.);
+    vec2 local=(uv-mirrorRect.xy)/mirrorRect.zw;
+    if(any(lessThan(local,vec2(0.))) || any(greaterThan(local,vec2(1.)))) return vec4(0.);
+    vec2 st=local*mirrorScale;
+    float z=textureLod(mirrorZ,st,0.).r;
+    float distanceZ=mirrorFocus+(z-.5)*3400.;
+    vec3 direction=rays*vec3(uv*2.-1.,1.);
+    float height=max(0.,-eye.y-direction.y*distanceZ);
+    // A rough surface spreads distant detail more than the point of contact.
+    float softness=.74+1.26*smoothstep(12.,440.,height);
+    vec4 ink=textureLod(mirrorInk,st,softness);
+    float fade=exp(-.00184*height)*(.61+.23*fresnel);
+    ink.rgb*=vec3(.88,.92,.99);
+    return ink*fade;
+}
+#endif
+
 void main(){
     vec3 ray=normalize(rays*vec3(q*2.-1.,1.));
     if(ray.y>=-.0001||eye.y<=0.)discard;
@@ -51,6 +78,10 @@ void main(){
     vec3 c=mix(glass,reflected*mix(vec3(1.),shimmer,.076),(.36+.23*fresnel)*matte*1.37);
     float enamel=deco.a;
     c=mix(c,tint*1.38+shimmer*.123,enamel);
+#ifdef CLEAR_MIRROR
+    vec4 figure=mirrorFigure(q+perturb+(surf.gb-.47)*vec2(.00082,.0023),fresnel);
+    c=c*(1.-figure.a)+figure.rgb;
+#endif
     c+=shimmer*.081*(.5+.5*sin(theta*12.+.011*r-clock*.84))*sat(1.-r/2297.);
     vec3 g=mix(vec3(1.,.902,.638),vec3(.814,.509,.279),.5+.47*sin(6.*theta+.77*clock+.0041*r));
     float wave=.18+.82*pow(sat(.5+.5*sin(3.*theta+.045*r-.78*beat)),3.);
@@ -66,6 +97,11 @@ void main(){
         shade=.28*hard*hard+.47*mid+.25*soft;
     }
     c+=shimmer*(.216*band+glint)*(.719+night*.42);
+#ifdef CLEAR_MIRROR
+    // Contact darkens the diffuse floor more than the specular layer.
+    c*=1.-vec3(.66,.59,.45)*sat(shade*.83+contact*.74)*(1.-.80*figure.a);
+#else
     c*=1.-vec3(.66,.59,.45)*sat(shade*.83+contact*.74);
+#endif
     outColor=vec4(c,1.);
 }
